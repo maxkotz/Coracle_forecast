@@ -6,6 +6,7 @@
 | `101_plot_heat_stress_figure.py` | Makes `heat_stress_timeseries` (press version of the paper's Figure 1a) from `<forecast month>/data/heat_stress_timeseries.csv` |
 | `2026-11/data/` | The numbers behind the figures (November 2026 forecast); every file is described in its `README.txt` |
 | `2026-11/figures/` | The figures: `.svg` (editable text) and `.png` |
+| `2026-11/tables/` | `country_risk_severe_bleaching` (`.csv`, `.pdf`, `.jpg` per page): % of each country's reefs at risk of severe bleaching, with and without current global warming; made by `113_country_risk_table.py` in the main folder |
 
 To make the figures again (from any folder; needs Python with numpy, pandas, matplotlib, cartopy and shapely, and internet the first time for
 the coastlines):
