@@ -126,7 +126,7 @@ Suffix of the file names:
  kn    at risk: a reef location counts when the fraction of the 1000 realisations (ensemble members x warming-slope samples x impact-model parameter draws) with severe bleaching reaches
        a threshold tuned per region and lead month so that past events are predicted as often as they were observed (the main product of the paper)
  p50   at high risk: at least 50% of the realisations reach severe bleaching
-Observed series use the same rules with the observed DHW. No region of the NW Pacific is shown: there is no severe-bleaching forecast there.
+Observed series use the same rules with the observed DHW. The NW Pacific is not shown: there is no severe-bleaching forecast there.
 
 timeseries_<suffix>.csv          % of reef area at risk per region and month; series = observed, observed_without_warming (August - October 2026, Tropical Atlantic May - October 2026),
                                  forecast, forecast_without_warming (lead months 1-7)
