@@ -1,0 +1,113 @@
+ECOREGION,PROVINCE,REALM,forecast_region,impact_region,ct_part
+Amazonia,North Brazil Shelf,Tropical Atlantic,Caribbean,Caribbean,
+Andaman Sea Coral Coast,Andaman,Western Indo-Pacific,Coral_Triangle_S,Coral_Triangle,S
+Andaman and Nicobar Islands,Andaman,Western Indo-Pacific,Coral_Triangle_S,Coral_Triangle,S
+Arabian (Persian) Gulf,Somali/Arabian,Western Indo-Pacific,Red_Sea,Red_Sea,
+Arafura Sea,Sahul Shelf,Central Indo-Pacific,Coral_Triangle_S,Coral_Triangle,S
+Arnhem Coast to Gulf of Carpenteria,Sahul Shelf,Central Indo-Pacific,Coral_Triangle_S,Coral_Triangle,S
+Azores Canaries Madeira,Lusitanian,Temperate Northern Atlantic,Caribbean,Caribbean,
+Bahamian,Tropical Northwestern Atlantic,Tropical Atlantic,Caribbean,Caribbean,
+Banda Sea,Western Coral Triangle,Central Indo-Pacific,Coral_Triangle_S,Coral_Triangle,S
+Bermuda,Tropical Northwestern Atlantic,Tropical Atlantic,Caribbean,Caribbean,
+Bight of Sofala/Swamp Coast,Western Indian Ocean,Western Indo-Pacific,Western_Indian_Ocean,Western_Indian_Ocean,
+Bismarck Sea,Eastern Coral Triangle,Central Indo-Pacific,Coral_Triangle_NE,Coral_Triangle,NE
+Bonaparte Coast,Sahul Shelf,Central Indo-Pacific,Coral_Triangle_S,Coral_Triangle,S
+Cape Verde,West African Transition,Tropical Atlantic,Caribbean,Caribbean,
+Cargados Carajos/Tromelin Island,Western Indian Ocean,Western Indo-Pacific,Western_Indian_Ocean,Western_Indian_Ocean,
+Central Kuroshio Current,Warm Temperate Northwest Pacific,Temperate Northern Pacific,NW_Pacific,NW_Pacific,
+Central Somali Coast,Somali/Arabian,Western Indo-Pacific,Red_Sea,Red_Sea,
+Central and Southern Great Barrier Reef,Northeast Australian Shelf,Central Indo-Pacific,GBR,GBR,
+Chagos,Central Indian Ocean Islands,Western Indo-Pacific,Western_Indian_Ocean,Western_Indian_Ocean,
+Chiapas-Nicaragua,Tropical East Pacific,Tropical Eastern Pacific,Tropical_Eastern_Pacific,No_model,
+Clipperton,Tropical East Pacific,Tropical Eastern Pacific,Tropical_Eastern_Pacific,No_model,
+Cocos Islands,Tropical East Pacific,Tropical Eastern Pacific,Tropical_Eastern_Pacific,No_model,
+Cocos-Keeling/Christmas Island,Java Transitional,Central Indo-Pacific,Coral_Triangle_S,Coral_Triangle,S
+Coral Sea,Tropical Southwestern Pacific,Central Indo-Pacific,SW_Pacific,Central_Pacific,
+Cortezian,Warm Temperate Northeast Pacific,Temperate Northern Pacific,Tropical_Eastern_Pacific,No_model,
+Delagoa,Western Indian Ocean,Western Indo-Pacific,Western_Indian_Ocean,Western_Indian_Ocean,
+East African Coral Coast,Western Indian Ocean,Western Indo-Pacific,Western_Indian_Ocean,Western_Indian_Ocean,
+East Caroline Islands,Tropical Northwestern Pacific,Central Indo-Pacific,NW_Pacific,NW_Pacific,
+East China Sea,Warm Temperate Northwest Pacific,Temperate Northern Pacific,NW_Pacific,NW_Pacific,
+Eastern Brazil,Tropical Southwestern Atlantic,Tropical Atlantic,Caribbean,Caribbean,
+Eastern Caribbean,Tropical Northwestern Atlantic,Tropical Atlantic,Caribbean,Caribbean,
+Eastern Galapagos Islands,Galapagos,Tropical Eastern Pacific,Tropical_Eastern_Pacific,No_model,
+Eastern Philippines,Western Coral Triangle,Central Indo-Pacific,Coral_Triangle_NE,Coral_Triangle,NE
+Exmouth to Broome,Northwest Australian Shelf,Central Indo-Pacific,Coral_Triangle_S,Coral_Triangle,S
+Fernando de Naronha and Atoll das Rocas,Tropical Southwestern Atlantic,Tropical Atlantic,Caribbean,Caribbean,
+Fiji Islands,Tropical Southwestern Pacific,Central Indo-Pacific,SW_Pacific,Central_Pacific,
+Floridian,Tropical Northwestern Atlantic,Tropical Atlantic,Caribbean,Caribbean,
+Gilbert/Ellis Islands,"Marshall, Gilbert and Ellis Islands",Eastern Indo-Pacific,SW_Pacific,Central_Pacific,
+Greater Antilles,Tropical Northwestern Atlantic,Tropical Atlantic,Caribbean,Caribbean,
+Guianan,North Brazil Shelf,Tropical Atlantic,Caribbean,Caribbean,
+Gulf of Aden,Red Sea and Gulf of Aden,Western Indo-Pacific,Red_Sea,Red_Sea,
+Gulf of Guinea Central,Gulf of Guinea,Tropical Atlantic,Caribbean,Caribbean,
+Gulf of Guinea Islands,Gulf of Guinea,Tropical Atlantic,Caribbean,Caribbean,
+Gulf of Guinea Upwelling,Gulf of Guinea,Tropical Atlantic,Caribbean,Caribbean,
+Gulf of Guinea West,Gulf of Guinea,Tropical Atlantic,Caribbean,Caribbean,
+Gulf of Oman,Somali/Arabian,Western Indo-Pacific,Red_Sea,Red_Sea,
+Gulf of Papua,Sahul Shelf,Central Indo-Pacific,Coral_Triangle_S,Coral_Triangle,S
+Gulf of Thailand,Sunda Shelf,Central Indo-Pacific,Coral_Triangle_S,Coral_Triangle,S
+Gulf of Tonkin,South China Sea,Central Indo-Pacific,NW_Pacific,NW_Pacific,
+Halmahera,Western Coral Triangle,Central Indo-Pacific,Coral_Triangle_NE,Coral_Triangle,NE
+Hawaii,Hawaii,Eastern Indo-Pacific,SW_Pacific,Central_Pacific,
+Houtman,West Central Australian Shelf,Temperate Australasia,Coral_Triangle_S,Coral_Triangle,S
+Lesser Sunda,Western Coral Triangle,Central Indo-Pacific,Coral_Triangle_S,Coral_Triangle,S
+Line Islands,Central Polynesia,Eastern Indo-Pacific,SW_Pacific,Central_Pacific,
+Lord Howe and Norfolk Islands,Lord Howe and Norfolk Islands,Central Indo-Pacific,GBR,GBR,
+Malacca Strait,Sunda Shelf,Central Indo-Pacific,Coral_Triangle_S,Coral_Triangle,S
+Maldives,Central Indian Ocean Islands,Western Indo-Pacific,Western_Indian_Ocean,Western_Indian_Ocean,
+Mariana Islands,Tropical Northwestern Pacific,Central Indo-Pacific,NW_Pacific,NW_Pacific,
+Marquesas,Marquesas,Eastern Indo-Pacific,SW_Pacific,Central_Pacific,
+Marshall Islands,"Marshall, Gilbert and Ellis Islands",Eastern Indo-Pacific,SW_Pacific,Central_Pacific,
+Mascarene Islands,Western Indian Ocean,Western Indo-Pacific,Western_Indian_Ocean,Western_Indian_Ocean,
+Natal,Agulhas,Temperate Southern Africa,Western_Indian_Ocean,Western_Indian_Ocean,
+New Caledonia,Tropical Southwestern Pacific,Central Indo-Pacific,SW_Pacific,Central_Pacific,
+Nicoya,Tropical East Pacific,Tropical Eastern Pacific,Tropical_Eastern_Pacific,No_model,
+Ningaloo,Northwest Australian Shelf,Central Indo-Pacific,Coral_Triangle_S,Coral_Triangle,S
+Northeast Sulawesi,Western Coral Triangle,Central Indo-Pacific,Coral_Triangle_NE,Coral_Triangle,NE
+Northeastern Brazil,Tropical Southwestern Atlantic,Tropical Atlantic,Caribbean,Caribbean,
+Northern Bay of Bengal,Bay of Bengal,Western Indo-Pacific,Western_Indian_Ocean,Western_Indian_Ocean,
+Northern Galapagos Islands,Galapagos,Tropical Eastern Pacific,Tropical_Eastern_Pacific,No_model,
+Northern Monsoon Current Coast,Western Indian Ocean,Western Indo-Pacific,Western_Indian_Ocean,Western_Indian_Ocean,
+Northern and Central Red Sea,Red Sea and Gulf of Aden,Western Indo-Pacific,Red_Sea,Red_Sea,
+Ogasawara Islands,Tropical Northwestern Pacific,Central Indo-Pacific,NW_Pacific,NW_Pacific,
+Palawan/North Borneo,Western Coral Triangle,Central Indo-Pacific,Coral_Triangle_NE,Coral_Triangle,NE
+Panama Bight,Tropical East Pacific,Tropical Eastern Pacific,Tropical_Eastern_Pacific,No_model,
+Papua,Western Coral Triangle,Central Indo-Pacific,Coral_Triangle_S,Coral_Triangle,S
+Phoenix/Tokelau/Northern Cook Islands,Central Polynesia,Eastern Indo-Pacific,SW_Pacific,Central_Pacific,
+Rapa-Pitcairn,Southeast Polynesia,Eastern Indo-Pacific,SW_Pacific,Central_Pacific,
+Revillagigedos,Tropical East Pacific,Tropical Eastern Pacific,Tropical_Eastern_Pacific,No_model,
+Sahelian Upwelling,West African Transition,Tropical Atlantic,Caribbean,Caribbean,
+Samoa Islands,Central Polynesia,Eastern Indo-Pacific,SW_Pacific,Central_Pacific,
+Seychelles,Western Indian Ocean,Western Indo-Pacific,Western_Indian_Ocean,Western_Indian_Ocean,
+Shark Bay,West Central Australian Shelf,Temperate Australasia,Coral_Triangle_S,Coral_Triangle,S
+Society Islands,Southeast Polynesia,Eastern Indo-Pacific,SW_Pacific,Central_Pacific,
+Solomon Archipelago,Eastern Coral Triangle,Central Indo-Pacific,Coral_Triangle_NE,Coral_Triangle,NE
+Solomon Sea,Eastern Coral Triangle,Central Indo-Pacific,Coral_Triangle_NE,Coral_Triangle,NE
+South China Sea Oceanic Islands,South China Sea,Central Indo-Pacific,NW_Pacific,NW_Pacific,
+South India and Sri Lanka,West and South Indian Shelf,Western Indo-Pacific,Western_Indian_Ocean,Western_Indian_Ocean,
+South Kuroshio,South Kuroshio,Central Indo-Pacific,NW_Pacific,NW_Pacific,
+Southeast Madagascar,Western Indian Ocean,Western Indo-Pacific,Western_Indian_Ocean,Western_Indian_Ocean,
+Southeast Papua New Guinea,Eastern Coral Triangle,Central Indo-Pacific,Coral_Triangle_NE,Coral_Triangle,NE
+Southern Caribbean,Tropical Northwestern Atlantic,Tropical Atlantic,Caribbean,Caribbean,
+Southern China,South China Sea,Central Indo-Pacific,NW_Pacific,NW_Pacific,
+Southern Cook/Austral Islands,Southeast Polynesia,Eastern Indo-Pacific,SW_Pacific,Central_Pacific,
+Southern Gulf of Mexico,Tropical Northwestern Atlantic,Tropical Atlantic,Caribbean,Caribbean,
+Southern Java,Java Transitional,Central Indo-Pacific,Coral_Triangle_S,Coral_Triangle,S
+Southern Red Sea,Red Sea and Gulf of Aden,Western Indo-Pacific,Red_Sea,Red_Sea,
+Southern Vietnam,Sunda Shelf,Central Indo-Pacific,Coral_Triangle_S,Coral_Triangle,S
+Southwestern Caribbean,Tropical Northwestern Atlantic,Tropical Atlantic,Caribbean,Caribbean,
+Sulawesi Sea/Makassar Strait,Western Coral Triangle,Central Indo-Pacific,Coral_Triangle_S,Coral_Triangle,S
+Sunda Shelf/Java Sea,Sunda Shelf,Central Indo-Pacific,Coral_Triangle_S,Coral_Triangle,S
+Tonga Islands,Tropical Southwestern Pacific,Central Indo-Pacific,SW_Pacific,Central_Pacific,
+Torres Strait Northern Great Barrier Reef,Northeast Australian Shelf,Central Indo-Pacific,GBR,GBR,
+Tuamotus,Southeast Polynesia,Eastern Indo-Pacific,SW_Pacific,Central_Pacific,
+Tweed-Moreton,East Central Australian Shelf,Temperate Australasia,GBR,GBR,
+Vanuatu,Tropical Southwestern Pacific,Central Indo-Pacific,SW_Pacific,Central_Pacific,
+West Caroline Islands,Tropical Northwestern Pacific,Central Indo-Pacific,NW_Pacific,NW_Pacific,
+Western Arabian Sea,Somali/Arabian,Western Indo-Pacific,Red_Sea,Red_Sea,
+Western Caribbean,Tropical Northwestern Atlantic,Tropical Atlantic,Caribbean,Caribbean,
+Western Galapagos Islands,Galapagos,Tropical Eastern Pacific,Tropical_Eastern_Pacific,No_model,
+Western India,West and South Indian Shelf,Western Indo-Pacific,Western_Indian_Ocean,Western_Indian_Ocean,
+Western Sumatra,Andaman,Western Indo-Pacific,Coral_Triangle_S,Coral_Triangle,S
+Western and Northern Madagascar,Western Indian Ocean,Western Indo-Pacific,Western_Indian_Ocean,Western_Indian_Ocean,

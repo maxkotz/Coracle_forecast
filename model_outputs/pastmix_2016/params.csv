@@ -1,0 +1,6 @@
+"model","form","held_out","n_used","b","A","x0","s","dBIC"
+"Caribbean","linear","full",3020,4.6424690725454,NA,NA,NA,0.115164805297397
+"GBR","linear","full",1174,6.29373760037757,NA,NA,NA,4.11980442888149
+"NW_Pacific","linear","full",3939,2.94378716105934,NA,NA,NA,4.3814364993261
+"Coral_Triangle","sigmoid","full",1851,NA,100,6.507083777621,2.1605865322617,-50.0449853029179
+"Western_Indian_Ocean","sigmoid","full",521,NA,30.1009741790895,3.40037448232838,0.132321108581507,-98.1388548003936
