@@ -1,56 +1,103 @@
 # Coracle_forecast
 
-Seasonal forecasts of coral reef heat stress (degree heating weeks, DHW) and heat-driven bleaching for the 2026/27 El Niño, with the
-contribution of human-caused warming (forecast attribution). Bias-adjusted SEAS5 sea-surface temperature forecasts at all 74,338
-coral reef locations (5 km), the bleaching impact models of the Coracle attribution project (`../Coracle`, Kotz et al. 2026), and
-counterfactual forecasts without current global warming. Products cover the 44,022 locations of the five forecast provinces with mapped Coral/Algae habitat; severe
-bleaching (≥ 30%) is forecast in four of them (not in the NW Pacific). Percentages are of the reef area of all five provinces.
+Seasonal forecasts of coral heat stress and bleaching during the 2026/27 El Niño, and how much of the risk is due to current global warming.
 
-`CLAUDE.md` is the detailed project log (every script, decision and result). This file is the map.
+Bias-adjusted SEAS5 forecasts of daily sea-surface temperature at 74,338 coral reef locations (~5 km) are turned into degree heating weeks (DHW) and, with empirical impact models, into
+heat-driven coral bleaching, up to seven months ahead. The same forecasts with the local warming associated with current global warming (1.17 °C) removed show what would have been expected
+without it. The forecasts are validated with hindcasts since 1985 and 23,825 bleaching surveys. The impact models and the attribution method are those of the
+[Coracle](https://github.com/climaterisklab/Coracle) attribution study (Kotz et al. 2026, bioRxiv, [doi:10.64898/2026.09.08.750055](https://doi.org/10.64898/2026.09.08.750055)).
 
-## Layout
+**Only looking for the numbers or figures?** [`press/2026-11/`](press/2026-11) has the figures of the latest forecast (November 2026), the data behind them and a table of the risk per
+country; [`press/README.md`](press/README.md) explains them.
 
-| Where | What |
+## Repository structure
+
+| Folder | Content |
 |---|---|
-| `NN_name.py` / `.R` (top level) | The current workflow, numbered roughly in the order they were written (not run order; see below) |
-| `coracle_utils.py`, `impact.py`, `skilltests.py`, `skillplots.py`, `figstyle.py`, `mapstyle.py`, `sigmoid_fit.R` | Shared modules: paths and settings (incl. `LATEST_INIT`), impact-model application, plotting helpers |
-| `submission_scripts/` | Drivers (below) and SLURM wrappers for the HPC |
-| `press/` | Press figures, the data behind them and the script that plots them (see `press/README.md`) |
-| `legacy/` | Superseded scripts kept for reference (see `legacy/README.md`); not part of the workflow |
-| `data/`, `model_outputs/`, `figs/`, `tables/` | Inputs and outputs (not in git, except a few small tables) |
+| `1_setup/` | Global warming level, coral reef provinces, daily observed hotspots and their regression on global temperature (warming slopes) |
+| `2_impact_models/` | Bleaching as a function of DHW in each coral reef province (R) |
+| `3_hindcast_validation/` | Skill of the DHW and bleaching hindcasts, and the tuned exposure thresholds *k* |
+| `4_forecast/` | DHW and bleaching forecasts with and without current warming |
+| `5_figures_tables/` | One script per figure and table of the paper |
+| `press/` | Figures, data and country table for the press |
+| `utils/` | Shared code: paths and settings (`config.py`), DHW and reef-area functions, impact models, skill scores, plotting |
+| `submission_scripts/` | Run all steps in order, on a local computer and a SLURM cluster |
+| `data/`, `model_outputs/` | Bleaching panel, location tables, fitted impact models and *k*; described in [`data/README.md`](data/README.md) |
 
-Scripts run from the repository root. Code is edited locally and pushed to the HPC (`git push hpc main && git push origin main`);
-everything that reads the forecast data (`/esarchive/Coracle/...`) runs on the HPC (BSC nord4, SLURM), the rest locally.
+Scripts are numbered in the order in which they run, start with a description of their method, inputs and outputs, and run from the repository root, e.g.
+`python 5_figures_tables/fig2_forecast_time_series.py`. Figures and tables are written to `figs/` and `tables/`.
+
+## Installation
+
+    conda env create -f environment.yml
+    conda activate coracle_forecast
+
+Paths outside the repository (forecasts, CoralTemp, large outputs) are set in `utils/config.py` or with the environment variables named there.
+
+## What can be reproduced with the files in this repository
+
+- **Impact models**: `Rscript 2_impact_models/01_impact_models.R` and `02_past_only_models.R` (a few minutes) refit all models from `data/benchmark_bleaching_panel_v2.csv`.
+- **Press figures**: `python press/plot_press_figures.py` and `python press/plot_heat_stress.py`.
+- **Any other step** needs the forecasts or files derived from them. They are too large for GitHub (daily forecasts of 51 members at all locations, for every month since 1985). The bias adjustment of
+  the SEAS5 forecasts is separate code and not part of this repository.
 
 ## Workflow
 
-| Stage | Scripts | Driver |
+Steps marked HPC read the daily forecasts or observations and run on a cluster; the others run on a laptop. The drivers in `submission_scripts/` submit the HPC steps, copy back their outputs
+and run the local steps.
+
+| Driver | Runs |
+|---|---|
+| `run_setup.sh` | Once: `1_setup/`, observed DHW |
+| `run_hindcasts.sh` | DHW hindcasts: `3_hindcast_validation/` 02-04, 12 |
+| `run_impact_model.sh` | `2_impact_models/`, then everything that depends on them |
+| `run_validation.sh` | Bleaching hindcasts: `3_hindcast_validation/` 07-10 and the skill figures |
+| `run_new_init.sh <YYYY-MM>` | A new monthly forecast: `4_forecast/` and all figures and tables |
+
+| Step | | |
 |---|---|---|
-| **0 Setup (once)** | 01 sites → forecast cells, 02 / 09_calc_ERA5_GMT / 09b warming level (ΔGMT), 15 / 16 / 70 location table and coral reef provinces, 63 province definitions, 17 observed daily hotspots, 18 warming slopes per location, 04 observed days before each forecast | `run_09_ERA5_GMT.sh`, `run_17_extract_pixels.sh`, `run_18_slopes_pixels.sh` |
-| **1 Impact model** (after a Coracle update) | 109 Coracle's models refitted here (+ leave-one-year-out fits), 105 past-only fits | `run_impact_model.sh` (runs 1-4 for the new model) |
-| **2 Hindcast validation** | HPC: 22 / 57 (observed DHW, member counts), 76 (DHW skill, leave-out and past-only), 79 (DHW k), 26 / 71 / 103 (DHW at the bleaching surveys). Local: 47 / 41 (bleaching probabilities, tuned k), 75 (leave-out), 106 (past-only), 80 / 87 (fixed effects) | `run_l5yo.sh`, `run_expanding_window.sh` (HPC), then `run_validation.sh` |
-| **3 Forecast, per initialisation** | HPC: 05 forecast and counterfactual DHW, 19 per-location metrics and regional time series, 20 exceedance curves, 22 / 88 observed DHW, 99 observed 2026 extent, 57 / 98 Figure 1a series | `run_new_init.sh <init>` |
-| **4 Paper figures and tables** | Figure 1: 108 (past-only and leave-out versions) · Figure 2: 97 (`bleaching high paper`; ≥ 10% version `bleaching paper`) · Figure 3: 92 · Figure 4: 93 `ts` (+ functions of 21) · SI: 78, 94 (skill), 91 (past El Niños), 48-51 (Western Indian Ocean diagnostics) · tables 83 (forecast exposure), 110 (reef area at > 50% chance and tuned k), 111 (FAFR), 78 (skill), 86 and 74 (provinces, data sources) | `run_validation.sh` (Figure 1, skill SI), `run_new_init.sh` (Figures 2-4, SI 9-10, tables 83, 110 and 111) |
-| **5 Press figures** | 100_press_data.py (all plotted numbers as csv / geojson), press/100_plot_press_figure.py (all figures, from those files only) | `run_new_init.sh` |
-| **6 Additional views** (not in the paper yet) | 09, 12, 21, 35, 52, 61 / 62, 85, 89 / 91 figures, 95, 97 variants | `run_additional_diagnostics.sh <init>` |
+| **1_setup** | 01 `era5_global_temperature`, 02 `current_warming` | annual global mean temperature and the warming removed in the counterfactual |
+| | 03 `coral_reef_provinces`, 04 `location_table` | provinces (groups of MEOW provinces); CoralTemp cell and climatology of each location |
+| | 05 `daily_hotspots`, 07 `recent_hotspots` (HPC) | observed daily hotspots (SST above the maximum monthly mean) |
+| | 06 `warming_slopes` (HPC) | local change of the hotspot per °C of global warming, per location and day of year, with bootstrap samples |
+| **2_impact_models** | 01 `impact_models`, 02 `past_only_models` | fixed-effects models, fitted on all years, without each year, and on past years only |
+| **3_hindcast_validation** | 01-06, 11, 12 (HPC) | observed and forecast DHW, DHW skill, tuned *k* for DHW, DHW at the surveys, past El Niños |
+| | 07 `bleaching_forecasts` | bleaching probability at every survey, tuned *k* for bleaching |
+| | 08-10 | bleaching skill in the two hindcast tests |
+| **4_forecast** | 01 `forecast_dhw`, 02 `forecast_products` (HPC) | DHW and bleaching of one initialisation with and without current warming, per location and province |
+| | 03-05 (HPC) | observed heat stress and bleaching risk in 2026 |
+| | 06-08 (HPC) | diagnostics of the Western Indian Ocean |
 
-## Adding a new initialisation (monthly)
+## Figures and tables of the paper
 
-1. Download the daily CoralTemp hotspots on the internet login node (see `run_new_init.sh`), set `LATEST_INIT` in `coracle_utils.py`,
-   commit and push to both remotes.
-2. `nohup bash submission_scripts/run_new_init.sh <YYYY-MM> > logs_v2/init_<YYYY-MM>/driver.log 2>&1 &` (HPC jobs, outputs copied back,
-   paper and press figures; `--local` redoes the figures only).
-3. Optionally `run_additional_diagnostics.sh <YYYY-MM>`.
+| | Script in `5_figures_tables/` |
+|---|---|
+| Figure 1, hindcast skill | `fig1_skill_overview.py` |
+| Figure 2, forecast of the reef area at risk of severe bleaching (and its version for bleaching ≥ 10%) | `fig2_forecast_time_series.py` |
+| Figure 3, forecast maps | `fig3_forecast_maps.py` |
+| Figure 4, attribution to current warming | `fig4_attribution.py` |
+| Supplementary figures | `si_skill_scores.py`, `si_temporal_skill.py`, `si_past_elnino.py`, `si_wio_diagnostics.py` |
+| Tables | `table_forecast_exposure.py`, `table_forecast_risk.py`, `table_fafr.py`, `table_provinces.py`, `table_data_sources.py`, `si_skill_scores.py` |
 
-## Press figures (data for the press team)
+## Terms
 
-`press/` (guide in `press/README.md`): the plotting script `100_plot_press_figure.py` and, per forecast month, `press/<init>/`:
-- `data/` all numbers drawn in the press figures, with a `README.txt`: time series and headline numbers per rule
-  (`timeseries_<rule>.csv`, `headline_<rule>.csv`), forecast likelihood map (`map_forecast_likelihood.csv`), Caribbean likelihood map
-  from the observed heat stress of May-October 2026 (`map_caribbean_likelihood_observed2026.csv`), province outlines (`coral_region_outlines.geojson`).
-- `figures/` all figure elements (.svg with editable text, .png previews). Time series and composites come in two versions: "at risk" alone (tuned k,
-  the main product of the paper; data files `_kn`) and, suffix `_high_risk`, "at risk" (solid) together with "at high risk" (dashed; at least 50% of
-  the forecast realisations reach severe bleaching; data files `_p50`). Maps show the likelihood and are the same for both.
+| Term | Meaning |
+|---|---|
+| DHW | Degree heating weeks (°C-weeks): daily hotspots above 1 °C summed over 84 days, divided by 7 (NOAA Coral Reef Watch); monthly maximum |
+| Heat-driven bleaching | % of coral colonies bleached by heat stress according to the impact model: f(DHW) − f(0) |
+| Severe bleaching | Heat-driven bleaching of at least 30%. Not forecast in the NW Pacific, where the impact model levels off at ~25% |
+| Realisations | 1,000 combinations of an ensemble member, a warming-slope sample and a draw of the impact-model parameters |
+| Tuned *k* | A location counts as exposed when the fraction of realisations above the threshold reaches *k*, chosen per province and lead month so that hindcasts predict events as often as observed |
+| 50% rule (`p50`) | The same with a fraction of 50%: a conservative lower bound |
+| Counterfactual (`cf`) | The forecast without the local warming associated with current global warming (2025 relative to 1940-1969) |
+| FAFR | Fraction of attributable forecast risk, 1 − P_counterfactual / P_forecast, where P_forecast ≥ 0.1 |
+| Leave-out / past-only | The two hindcast tests: every step fitted without the forecast year, or only on the years before it |
+| % of reef area | Weighted by the coral and algae area mapped by the Allen Coral Atlas; "Global" = the five forecast provinces |
 
-Terms: severe bleaching = heat-driven bleaching of at least 30% of coral colonies; percentages are of coral reef area (Allen Coral Atlas);
-"without warming" = the forecast with the local warming associated with current global warming removed.
+Names in the code: province `Caribbean` is the Tropical Atlantic; `v2_mixed` are the impact models; a file tag such as `2026-11_dGMT2025_coraltemp` is the initialisation month and the
+warming level removed.
+
+## Licence and citation
+
+The code is under the [MIT licence](LICENSE). The bleaching surveys and other third-party data in `data/` keep the terms of their original providers
+([`data/README.md`](data/README.md)); please cite them as well when using the data. If you use this repository, please cite Kotz et al. (2026) above.

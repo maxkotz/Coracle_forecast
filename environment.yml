@@ -1,0 +1,20 @@
+# conda env create -f environment.yml; conda activate coracle_forecast
+# Versions with which the published results were reproduced (R 4.1.2 there). The LaTeX tables also need pdflatex and pdftoppm (TeX Live, poppler).
+name: coracle_forecast
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy=2.3
+  - pandas=2.3
+  - scipy=1.16
+  - xarray=2026.7
+  - netcdf4=1.7
+  - pyarrow=21
+  - matplotlib=3.10
+  - cartopy=0.25
+  - shapely=2.1
+  - geopandas=1.1
+  - r-base
+  - r-dplyr
+  - r-fixest=0.14

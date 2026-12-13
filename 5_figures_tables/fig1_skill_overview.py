@@ -1,0 +1,81 @@
+import sys,os
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","utils"))   #run from the repository root
+import numpy as np
+import pandas as pd
+import matplotlib
+from figstyle import WIDTH,LETTER,FIG_VALIDATION,apply as apply_figstyle
+import matplotlib.pyplot as plt
+import matplotlib.gridspec as gridspec
+from matplotlib.collections import LineCollection
+from matplotlib.lines import Line2D
+from skillplots import leads,load_skill
+apply_figstyle()
+
+#Figure 1: heat stress forecast and hindcast skill, one version per hindcast test (pastonly: 2016-2024, leaveout: all years).
+# a    % of reef area with DHW >= 4, observed and in every initialisation
+# b-d  skill (SEDI) for DHW >= 4, bleaching >= 10% and >= 30% by lead month with the tuned k and the 50% rule; dashed: climatology with the same rule; filled: significantly better
+#      than it (one-sided 5%, whole years swapped). "Obs." = bleaching modelled from the observed DHW.
+#Usage: python 5_figures_tables/fig1_skill_overview.py -> FIG_VALIDATION/skill/skill_overview_<test>.png
+
+C50,CK="0.6","#d62828"
+XO=-0.6
+G=pd.read_csv("data/skill/global_extent_by_init.csv",parse_dates=["init","target"])
+G=G[G.threshold==4]
+TIT=["Heat exposure (DHW ≥ 4 °C-weeks)","Bleaching (≥ 10% of corals)","Severe bleaching (≥ 30% of corals)"]
+PERIOD={"pastonly":["past-only test, 2016–2024"]*3,"leaveout":["leave-out test, 1985–2026"]+["leave-out test, 1987–2024"]*2}
+for design in PERIOD:
+	fig=plt.figure(figsize=(WIDTH,4.25))
+	gs=gridspec.GridSpec(2,3,figure=fig,height_ratios=[1.05,1],hspace=0.52,wspace=0.16,left=0.075,right=0.925,top=0.945,bottom=0.16)
+	ax=fig.add_subplot(gs[0,:])
+	t0,t1=pd.Timestamp("2005-01-01"),G.target.max()
+	ax.axvspan(pd.Timestamp("2026-05-01"),t1+pd.Timedelta(days=20),color="0.93",lw=0,zorder=0)     #2026/27 forecast period
+	cmap=plt.get_cmap("viridis_r",7)
+	segs,cols=[],[]
+	for init,d in G[G.init>=t0].groupby("init"):
+		d=d.sort_values("lead_month")
+		x,y=matplotlib.dates.date2num(d.target),d.fc_pct.values
+		segs+=[[(x[k],y[k]),(x[k+1],y[k+1])] for k in range(len(x)-1)]
+		cols+=[cmap(l-1) for l in d.lead_month.values[1:]]
+	ax.add_collection(LineCollection(segs,colors=cols,linewidths=0.6,alpha=0.8))
+	O=G[G.target>=t0].dropna(subset=["obs_pct"]).drop_duplicates("target").sort_values("target")
+	ax.plot(O.target,O.obs_pct,color="k",lw=1.4,zorder=3,label="Observed (CoralTemp)")
+	ax.set_xlim(t0,t1+pd.Timedelta(days=20))
+	ax.set_ylim(0,None)
+	ax.set_ylabel("Reef area with DHW ≥ 4 (%)")
+	ax.legend(frameon=False,loc="upper left")
+	p=ax.get_position()
+	cb=fig.colorbar(plt.cm.ScalarMappable(cmap=cmap,norm=matplotlib.colors.BoundaryNorm(np.arange(0.5,8.5),7)),cax=fig.add_axes([p.x1+0.01,p.y0,0.01,p.height]),ticks=leads)
+	cb.set_label("Forecast lead month")
+	cb.ax.minorticks_off()
+	axes=[ax]
+	for i,(variable,t) in enumerate(zip(["dhw4","bleaching10","bleaching30"],TIT)):
+		ax=fig.add_subplot(gs[1,i])
+		T=load_skill(variable,design).query("stratum=='All'")
+		for m,c,lw in [("sedi_P1",C50,1.2),("sedi_P2",CK,1.6)]:
+			d=T[T.metric==m].sort_values("lead")
+			x=np.where(d.lead==0,XO,d.lead)
+			ax.plot(x,d.value,color=c,lw=lw,zorder=3 if m=="sedi_P2" else 2)
+			f=(d.significant.astype(str)=="True").values
+			ax.scatter(x,d.value,s=11,color=c,facecolors=np.where(f,c,"white"),linewidths=0.8,zorder=4,clip_on=False)
+			ax.axhline(d.clim.iloc[0],color=c,ls="--",lw=0.8,zorder=1,clip_on=False)
+		ax.set_xticks(x)
+		ax.set_xticklabels(["Obs." if l==0 else str(l) for l in d.lead])
+		ax.set_xlabel("Forecast lead month")
+		ax.set_title(t + "\n" + PERIOD[design][i],fontsize=7,pad=4,linespacing=1.3)
+		ax.set_ylim(-0.06,1.02)
+		ax.set_yticks(np.arange(0,1.01,0.2))
+		if i:
+			ax.set_yticklabels([])
+		else:
+			ax.set_ylabel("Forecast skill (SEDI)")
+		axes.append(ax)
+	for a,l in zip(axes,"abcd"):
+		a.spines[["top","right"]].set_visible(False)
+		a.grid(axis="y",color="0.92",lw=0.5)
+		a.text(-0.01,1.05,l,transform=a.transAxes,fontweight="bold",fontsize=LETTER,ha="right")
+	pt=lambda **k:Line2D([],[],color="0.3",lw=0,ms=3.5,**k)
+	fig.legend([Line2D([],[],color=CK,lw=1.6),Line2D([],[],color=C50,lw=1.2),Line2D([],[],color="0.3",ls="--",lw=0.8),pt(marker="o"),pt(marker="o",mfc="white")],
+		["Tuned k","50% rule","Climatology (same rule)","p < 0.05","Not significant"],frameon=False,loc="lower center",ncol=5,fontsize=6.5,handlelength=1.8,columnspacing=1.4)
+	fig.savefig(FIG_VALIDATION + "skill/skill_overview_" + design + ".png",dpi=300)
+	plt.close(fig)
+	print("Saved",FIG_VALIDATION + "skill/skill_overview_" + design + ".png")

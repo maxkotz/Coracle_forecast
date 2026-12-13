@@ -26,6 +26,10 @@ paper/
 !data/location_regions.csv
 !data/reef_area_locations.csv
 !data/dGMT.csv
+!data/era5_global_temperature.csv
+!data/forecast_locations.csv
+!data/location_countries.csv
+!data/panel_dhw_lag2.csv
 !model_outputs/**/
 !model_outputs/dhw_k_regional*.csv
 !model_outputs/v2_mixed/params.csv
@@ -38,6 +42,3 @@ paper/
 !model_outputs/v2_mixed/l5yo/t30/bleaching_agreement_k_regional*.csv
 !model_outputs/pastmix_20[12][0-9]/*
 !model_outputs/past_only/pastmix_selection.csv
-# internal notes
-CLAUDE.md
-review_external_additions.txt

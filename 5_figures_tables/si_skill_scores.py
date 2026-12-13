@@ -1,0 +1,159 @@
+import sys,os
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","utils"))   #run from the repository root
+import numpy as np
+import pandas as pd
+from figstyle import WIDTH,LETTER,FIG_VALIDATION,apply as apply_figstyle
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from config import MODEL_DIR
+from latex_table import save_table,captioned
+from skillplots import load_skill
+apply_figstyle()
+
+#SI: all skill scores as figures and tables: anomaly correlation, ROC area, SEDI, hit rate, false alarm rate, false alarm ratio and frequency bias, with the 50% rule and the tuned k.
+#Dashed: climatology with the same rule. Markers: filled = p < 0.05 (better than the climatology, one-sided; frequency bias: different from 1, i.e. filled = biased); none where there
+#are fewer than 5 years. "Obs." = bleaching modelled from the observed DHW.
+#  dhw4_*, bleaching10_*, bleaching30_* with pastonly / leaveout: rows all / El Nino / non-El Nino
+#  dhw4_leaveout_initmonth: by month of initialisation, lead months 1, 4, 7
+#  bleaching30_leaveout_fe_variants: treatments of the impact models' fixed effects (3_hindcast_validation/10)
+#  bleaching30_comparison_2016-2024: both hindcast tests on the same years (tuned k)
+#Usage: python 5_figures_tables/si_skill_scores.py [name ...] -> FIG_VALIDATION/skill/skill_scores_<name>.png, tables/skill_scores_<name>.{tex,pdf,jpg}
+
+FIG=FIG_VALIDATION + "skill/"
+COLS=[("anom_corr","Anomaly corr.",(-0.2,1)),("roc","ROC area",(0.5,1)),("sedi","SEDI",(-0.2,1)),("hit_rate","Hit rate",(0,1)),("false_alarm_rate","False alarm rate",(0,1)),
+	("false_alarm_ratio","False alarm ratio",(0,1)),("freq_bias","Frequency bias",(0,2))]
+FREE=("anom_corr","roc")
+C50,CK,CF="#2a78d6","#eb6834","0.25"
+STRATA=[("All","All"),("El Nino","El Niño"),("non-El Nino","Non-El Niño")]
+
+def draw(ax,T,metric,X,P,c,dx):
+	d=T[T.metric==metric].drop_duplicates("x").set_index("x").reindex(X)
+	ax.plot(P+dx,d.value,"-",color=c,lw=0.9,zorder=2)
+	ok=(d.significant.notna()&d.value.notna()).values
+	f=d.significant.astype(str).eq("True").values
+	ax.scatter((P+dx)[ok],d.value.values[ok],s=6,color=c,facecolors=np.where(f[ok],c,"white"),linewidths=0.7,zorder=3)
+	return d.clim
+def figure(name,rows,X,xlab,xtick,series=None,legend=None):
+	"""rows: [(row label, frame with x, metric, value, clim, significant)]; series: [(colour, design)] for the comparison of two tests (tuned k only)."""
+	X=np.asarray(X,float)
+	P=np.where(X==0,-0.9,X)                 #observed-DHW point set apart from lead 1
+	fig,axs=plt.subplots(len(rows),len(COLS),figsize=(WIDTH,1.45*len(rows)+0.55),sharex=True,squeeze=False)
+	for i,(lab,T) in enumerate(rows):
+		for j,(m,ml,yl) in enumerate(COLS):
+			ax=axs[i,j]
+			if series:
+				for k,(c,des) in enumerate(series):
+					cl=draw(ax,T[T.design==des],m if m in FREE else m + "_P2",X,P,c,(k-0.5)*0.12)
+					if m!="anom_corr":
+						ax.axhline(cl.dropna().iloc[0] if cl.notna().any() else np.nan,color=c,ls="--",lw=0.6,zorder=0)
+			else:
+				if m in FREE:
+					cl=draw(ax,T,m,X,P,CF,0)
+				else:
+					c50=draw(ax,T,m + "_P1",X,P,C50,-0.06*(X[-1]-X[0])/7)
+					cl=draw(ax,T,m + "_P2",X,P,CK,0.06*(X[-1]-X[0])/7)
+				if m!="anom_corr":
+					ax.plot(P,cl,color=CF if m in FREE else CK,ls="--",lw=0.6,zorder=1)
+					if m not in FREE:
+						ax.plot(P,c50,color=C50,ls="--",lw=0.6,zorder=1)
+			ax.axhline({"sedi":0,"anom_corr":0,"freq_bias":1}.get(m,np.nan),color="0.6",lw=0.5,zorder=0)
+			v=T[T.metric.str.startswith(m)].value
+			lo=min(yl[0],np.floor(v.min()*5)/5) if m in ("sedi","anom_corr") and v.notna().any() else (np.floor(v.min()*10)/10 if m=="roc" and v.min()<yl[0] else yl[0])
+			ax.set_ylim(lo,max(yl[1],np.ceil(v.max()*2)/2) if m=="freq_bias" else yl[1])
+			ax.set_xticks(P)
+			ax.set_xticklabels(xtick)
+			ax.tick_params(labelsize=5.5,pad=1.5,length=2)
+			ax.tick_params(axis="x",labelsize=4.3 if len(X)==12 else 5.2)
+			ax.spines[["top","right"]].set_visible(False)
+			ax.grid(axis="y",color="0.92",lw=0.5)
+			if i==0:
+				ax.set_title(ml,fontsize=6.5,pad=4)
+		axs[i,0].set_ylabel(lab,fontsize=6)
+		axs[i,0].text(-0.42,1.06,"abcdef"[i],transform=axs[i,0].transAxes,fontweight="bold",fontsize=LETTER,ha="right")
+	ln=lambda c:Line2D([],[],color=c,lw=1.1)
+	pt=lambda **k:Line2D([],[],color="0.3",lw=0,ms=3.2,**k)
+	h,l=legend or ([ln(CF),ln(C50),ln(CK),Line2D([],[],color="0.3",ls="--",lw=0.6)],["Independent of the rule","50% rule","Tuned k","Climatology (same rule)"])
+	h,l=h+[pt(marker="o"),pt(marker="o",mfc="white")],l+["p < 0.05","Not significant"]
+	top=1-0.3/fig.get_figheight()
+	fig.supxlabel(xlab,fontsize=6.5,y=0.06/fig.get_figheight())
+	fig.legend(h,l,loc="upper center",ncol=len(h),frameon=False,fontsize=6,handlelength=1.5,columnspacing=1.1,handletextpad=0.5)
+	fig.tight_layout(rect=(0,0,1,top),h_pad=0.6,w_pad=0.25)
+	fig.savefig(FIG + "skill_scores_" + name + ".png",dpi=300)
+	plt.close(fig)
+	print("Saved",FIG + "skill_scores_" + name + ".png")
+
+def table(name,rows,xs,xn,caption,series=None):
+	f=lambda v:"" if pd.isna(v) else format(v,".2f").replace("-","$-$")
+	body=[]
+	for lab,T in rows:
+		first=True
+		for m,ml,_ in COLS:
+			for r,rl in ([("","")] if m in FREE else [("_P1","50\\%"),("_P2","tuned k")]) if not series else [(d,dl) for _,d,dl in series]:
+				d=(T[T.design==r] if series else T)
+				d=d[d.metric==(m if m in FREE else m + ("_P2" if series else r))].drop_duplicates("x").set_index("x")
+				cells=[lab.split("\n")[0].replace("≥","$\\geq$").replace("%","\\%") if first else "",ml + (", " + rl if rl else "")]
+				for x in xs:
+					v=d.value.get(x,np.nan)
+					cells.append(f(v) + (" (" + f(d.clim.get(x)) + ")" if m!="anom_corr" and not pd.isna(v) else "") + ("$^*$" if str(d.significant.get(x,""))=="True" else ""))
+				body.append(" & ".join(cells) + " \\\\")
+				first=False
+		body.append("\\hline")
+	save_table("tables/skill_scores_" + name,captioned(caption,r"""\footnotesize
+\begin{tabular}{""" + "l"*(2+len(xs)) + r"""}
+\hline
+""" + " & ".join(["","Score"]+xn) + r""" \\
+\hline
+""" + "\n".join(body) + r"""
+\end{tabular}""","19cm"))
+
+REF=(" Values (climatology with the same rule; where no event is ever predicted, SEDI is 0 and the false alarm ratio 1 minus the event frequency); $^*$ p $<$ 0.05: anomaly correlation above zero (forecasts shuffled in time); ROC area, "
+	"SEDI and hit rate higher, false alarm rate and ratio lower than the climatology (one-sided); frequency bias different from 1 (two-sided; paired permutations swapping whole years).")
+TEST={"pastonly":"past-only test (2016--2024; bias adjustment, %stuned k and climatology from earlier years only)","leaveout":"leave-out test (leave-5-years-out bias adjustment, leave-one-year-out %stuned k and climatology)"}
+def counts(T,st,var,lab):
+	d=T[(T.stratum==st)&(T.metric=="roc")&(T.lead==1)].iloc[0]
+	if var=="dhw4":
+		return lab
+	return lab + "\nn = " + format(int(d.n),",") + "\n(" + format(int(d.n_events),",") + " ≥ " + var[9:] + "%)"
+
+todo=sys.argv[1:]
+want=lambda n:not todo or n in todo
+for var in ["dhw4","bleaching10","bleaching30"]:
+	for design in ["pastonly","leaveout"]:
+		name=var + "_" + design
+		if not want(name):
+			continue
+		T=load_skill(var,design).assign(x=lambda d:d.lead)
+		rows=[(counts(T,s,var,l),T[T.stratum==s]) for s,l in STRATA]
+		X=list(range(1,8)) if var=="dhw4" else list(range(0,8))
+		figure(name,rows,X,"Forecast lead month",["Obs." if x==0 else str(x) for x in X])
+		what="DHW $\\geq$ 4 $^\\circ$C-weeks at the coral reef cells of the five forecast provinces" if var=="dhw4" else ("heat-driven bleaching $\\geq$ " + var[9:] + "\\% at the validation surveys"
+			+ (" (without the NW Pacific)" if var=="bleaching30" else ""))
+		table(name,[(l,d) for (l,d) in rows],[x for x in (0,1,4,7) if x in X],["Observed DHW" if x==0 else "Lead " + str(x) for x in (0,1,4,7) if x in X],
+			"Hindcast skill for " + what + ", " + TEST[design] % ("" if var=="dhw4" else "impact models, ") + "." + REF)
+if want("dhw4_leaveout_initmonth"):
+	T=load_skill("dhw4","leaveout")
+	T=T[T.stratum.str.startswith("tm")]
+	#initialisation month m at lead L verifies in target month m + L - 1
+	T=T.assign(x=(T.stratum.str[2:].astype(int)-1-(T.lead-1))%12+1)
+	rows=[("Lead month " + str(l),T[T.lead==l]) for l in (1,4,7)]
+	figure("dhw4_leaveout_initmonth",rows,range(1,13),"Initialisation month",list("JFMAMJJASOND"))
+	table("dhw4_leaveout_initmonth",rows,[1,4,7,10],["January","April","July","October"],"Hindcast skill for DHW $\\geq$ 4 $^\\circ$C-weeks by initialisation month (selected months), "
+		+ TEST["leaveout"] % "" + "; k tuned over all months." + REF)
+if want("bleaching30_leaveout_fe_variants"):
+	T=pd.read_csv(MODEL_DIR + "l5yo/t30/fe_variants_skill.csv").assign(x=lambda d:d.lead)
+	V={"a":"Heat-driven forecast\nvs total bleaching","b":"Heat-driven forecast\nvs heat-driven obs.","c":"Heat + fixed effects\nvs total bleaching"}
+	ev=T[(T.metric=="roc")&(T.lead==1)].set_index("variant").n_events
+	rows=[(V[v] + "\n(" + format(int(ev[v]),",") + " ≥ 30%)",T[T.variant==v]) for v in "abc"]
+	figure("bleaching30_leaveout_fe_variants",rows,range(8),"Forecast lead month",["Obs."]+[str(x) for x in range(1,8)])
+	table("bleaching30_leaveout_fe_variants",[(V[v].replace("\n"," "),T[T.variant==v]) for v in "abc"],[0,1,4,7],["Observed DHW","Lead 1","Lead 4","Lead 7"],"Hindcast skill for bleaching $\\geq$ 30\\% under three "
+		"treatments of the impact models' fixed effects (leave-out test, without the NW Pacific): heat-driven forecast against total observed bleaching; against observed heat-driven bleaching (main "
+		"approach); and heat-driven forecast plus the fixed-effect baseline of the leave-one-year-out fit against total observed bleaching." + REF)
+if want("bleaching30_comparison_2016-2024"):
+	T=pd.read_csv("model_outputs/past_only/t30/skill_vs_clim.csv").assign(x=lambda d:d.lead)
+	SER=[("#d62828","pastonly","past-only"),("k","leaveout_2016-2024","leave-out")]
+	rows=[(counts(T[T.design=="pastonly"],s,"bleaching30",l),T[T.stratum==s]) for s,l in STRATA]
+	mk=lambda c:Line2D([],[],color=c,lw=1.1)
+	figure("bleaching30_comparison_2016-2024",rows,range(8),"Forecast lead month",["Obs."]+[str(x) for x in range(1,8)],series=[s[:2] for s in SER],
+		legend=([mk("#d62828"),mk("k"),Line2D([],[],color="0.3",ls="--",lw=0.6)],["Past-only, tuned k","Leave-out, tuned k","Climatology of each test"]))
+	table("bleaching30_comparison_2016-2024",rows,[0,1,4,7],["Observed DHW","Lead 1","Lead 4","Lead 7"],"Hindcast skill for heat-driven bleaching $\\geq$ 30\\% (tuned k, without the NW Pacific) of the past-only and the "
+		"leave-out test on the same years, 2016--2024." + REF,series=SER)
