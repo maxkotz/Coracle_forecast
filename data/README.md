@@ -2,9 +2,6 @@
 
 | File | Content | Made by |
 |---|---|---|
-| `benchmark_bleaching_panel_v2.csv` | Bleaching panel, one row per site and month (23,825 surveys): position, % of corals bleached, ecoregion, observed DHW, nearest forecast location (`coord_id`), source (`dataset`), coral reef province (`region`) | [Coracle](https://github.com/climaterisklab/Coracle) |
-| `panel_dhw_lag2.csv` | DHW two months before the survey, for the impact models of the Central Pacific and the Red Sea & Arabia | `2_impact_models/01` from Coracle |
-| `excluded_surveys.csv` | Surveys excluded from the panel and why (e.g. made after the peak of an event) | Coracle |
 | `forecast_locations.csv` | The 74,338 coral reef locations of the forecasts (`coord_id`, longitude, latitude) | forecast product |
 | `location_regions.csv`, `impact_regions.csv` | Marine ecoregion (MEOW) and coral reef province of each location; ecoregion → province | `1_setup/03` |
 | `reef_area_locations.csv` | Coral and algae area (km²) around each location | Coracle, from the Allen Coral Atlas |
@@ -16,7 +13,15 @@ In `../model_outputs/`: `v2_mixed/` impact models (`params.csv`, `held_out` = ye
 `dhw_k_regional_allyears.csv` tuned thresholds for DHW.
 
 Not in the repository: outputs of the HPC steps (forecast time series, per-location metrics, hindcast skill), `bleaching_additions_surveys.csv` (original records of the added surveys, only for the
-table of data sources; from Coracle) and the files below.
+table of data sources; from Coracle) and the original data listed below.
+
+Also not included are the survey data, which are needed to refit the impact models, to validate the bleaching hindcasts and for the tables of provinces and data sources:
+
+| File | Content | Made by |
+|---|---|---|
+| `benchmark_bleaching_panel_v2.csv` | Bleaching panel, one row per site and month (23,825 surveys): position, % of corals bleached, ecoregion, observed DHW, nearest forecast location (`coord_id`), source (`dataset`), coral reef province (`region`) | [Coracle](https://github.com/climaterisklab/Coracle) |
+| `panel_dhw_lag2.csv` | DHW two months before the survey, for the impact models of the Central Pacific and the Red Sea & Arabia | `2_impact_models/01` from Coracle |
+| `excluded_surveys.csv` | Surveys excluded from the panel and why (e.g. made after the peak of an event) | Coracle |
 
 ## Original sources
 

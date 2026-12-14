@@ -22,7 +22,7 @@ country; [`press/README.md`](press/README.md) explains them.
 | `press/` | Figures, data and country table for the press |
 | `utils/` | Shared code: paths and settings (`config.py`), DHW and reef-area functions, impact models, skill scores, plotting |
 | `submission_scripts/` | Run all steps in order, on a local computer and a SLURM cluster |
-| `data/`, `model_outputs/` | Bleaching panel, location tables, fitted impact models and *k*; described in [`data/README.md`](data/README.md) |
+| `data/`, `model_outputs/` | Location tables, fitted impact models and *k*; described in [`data/README.md`](data/README.md) |
 
 Scripts are numbered in the order in which they run, start with a description of their method, inputs and outputs, and run from the repository root, e.g.
 `python 5_figures_tables/fig2_forecast_time_series.py`. Figures and tables are written to `figs/` and `tables/`.
@@ -36,7 +36,8 @@ Paths outside the repository (forecasts, CoralTemp, large outputs) are set in `u
 
 ## What can be reproduced with the files in this repository
 
-- **Impact models**: `Rscript 2_impact_models/01_impact_models.R` and `02_past_only_models.R` (a few minutes) refit all models from `data/benchmark_bleaching_panel_v2.csv`.
+- **Impact models**: the fitted models, their uncertainty and *k* are in `model_outputs/` and applied with `utils/impact.py`. Refitting them (`Rscript 2_impact_models/01_impact_models.R` and
+  `02_past_only_models.R`, a few minutes) also needs the bleaching panel, which is not included here (see [`data/README.md`](data/README.md)).
 - **Press figures**: `python press/plot_press_figures.py` and `python press/plot_heat_stress.py`.
 - **Any other step** needs the forecasts or files derived from them. They are too large for GitHub (daily forecasts of 51 members at all locations, for every month since 1985). The bias adjustment of
   the SEAS5 forecasts is separate code and not part of this repository.
@@ -99,5 +100,5 @@ warming level removed.
 
 ## Licence and citation
 
-The code is under the [MIT licence](LICENSE). The bleaching surveys and other third-party data in `data/` keep the terms of their original providers
+The code is under the [MIT licence](LICENSE). The third-party data in `data/` keep the terms of their original providers
 ([`data/README.md`](data/README.md)); please cite them as well when using the data. If you use this repository, please cite Kotz et al. (2026) above.

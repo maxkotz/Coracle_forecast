@@ -18,10 +18,8 @@ __pycache__/
 .Rhistory
 GMT_data/
 paper/
-# ... except the small tables needed to refit and apply the impact models (see data/README.md)
+# ... except the small tables needed to apply the impact models (see data/README.md)
 !data/README.md
-!data/benchmark_bleaching_panel_v2.csv
-!data/excluded_surveys.csv
 !data/impact_regions.csv
 !data/location_regions.csv
 !data/reef_area_locations.csv
@@ -29,7 +27,6 @@ paper/
 !data/era5_global_temperature.csv
 !data/forecast_locations.csv
 !data/location_countries.csv
-!data/panel_dhw_lag2.csv
 !model_outputs/**/
 !model_outputs/dhw_k_regional*.csv
 !model_outputs/v2_mixed/params.csv
