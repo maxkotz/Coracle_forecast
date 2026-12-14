@@ -5,7 +5,7 @@ Seasonal forecasts of coral heat stress and bleaching during the 2026/27 El Niñ
 Bias-adjusted SEAS5 forecasts of daily sea-surface temperature at 74,338 coral reef locations (~5 km) are turned into degree heating weeks (DHW) and, with empirical impact models, into
 heat-driven coral bleaching, up to seven months ahead. The same forecasts with the local warming associated with current global warming (1.17 °C) removed show what would have been expected
 without it. The forecasts are validated with hindcasts since 1985 and 23,825 bleaching surveys. The impact models and the attribution method are those of the
-[Coracle](https://github.com/climaterisklab/Coracle) attribution study (Kotz et al. 2026, bioRxiv, [doi:10.64898/2026.09.08.750055](https://doi.org/10.64898/2026.09.08.750055)).
+[Coracle](https://github.com/maxkotz/Coracle_maxkotz) attribution study (Kotz et al. 2026, bioRxiv, [doi:10.64898/2026.09.08.750055](https://doi.org/10.64898/2026.09.08.750055)).
 
 **Only looking for the numbers or figures?** [`press/2026-11/`](press/2026-11) has the figures of the latest forecast (November 2026), the data behind them and a table of the risk per
 country; [`press/README.md`](press/README.md) explains them.

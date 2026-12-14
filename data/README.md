@@ -19,7 +19,7 @@ Also not included are the survey data, which are needed to refit the impact mode
 
 | File | Content | Made by |
 |---|---|---|
-| `benchmark_bleaching_panel_v2.csv` | Bleaching panel, one row per site and month (23,825 surveys): position, % of corals bleached, ecoregion, observed DHW, nearest forecast location (`coord_id`), source (`dataset`), coral reef province (`region`) | [Coracle](https://github.com/climaterisklab/Coracle) |
+| `benchmark_bleaching_panel_v2.csv` | Bleaching panel, one row per site and month (23,825 surveys): position, % of corals bleached, ecoregion, observed DHW, nearest forecast location (`coord_id`), source (`dataset`), coral reef province (`region`) | [Coracle](https://github.com/maxkotz/Coracle_maxkotz) |
 | `panel_dhw_lag2.csv` | DHW two months before the survey, for the impact models of the Central Pacific and the Red Sea & Arabia | `2_impact_models/01` from Coracle |
 | `excluded_surveys.csv` | Surveys excluded from the panel and why (e.g. made after the peak of an event) | Coracle |
 
