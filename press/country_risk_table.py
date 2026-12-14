@@ -4,6 +4,7 @@ import glob
 import subprocess
 import numpy as np
 import pandas as pd
+import cartopy.io.shapereader as shapereader
 from config import LATEST_INIT,N_REAL
 from coracle_utils import load_forecast_metrics,reef_weights
 from impact import Impact,forecast_draws,fraction_reaching,k_of
@@ -12,6 +13,7 @@ from impact import Impact,forecast_draws,fraction_reaching,k_of
 #coming six months (any of lead months 2-7 of the forecast) or summer 2026 (any month of May-October 2026, observed DHW). Each country shows the period with the larger share (equal shares:
 #summer 2026 in the Tropical Atlantic, the coming six months elsewhere; exceptions in SUMMER). Countries without a severe-bleaching forecast are listed as not included; partly covered
 #countries refer to the covered part (* in the table below 90%; below 1% not included).
+#Countries with reef locations but no mapped Coral/Algae area are also listed as not included; sovereign countries without reef locations (Natural Earth 1:50m) as having no mapped warm-water coral reefs.
 #Country = nearest Natural Earth admin-1 polygon (data/location_countries.csv, from the Coracle repository), French overseas departments as separate rows.
 #Usage: python press/country_risk_table.py [init] -> press/<init>/tables/country_risk_severe_bleaching.{csv,tex,pdf}, _p<page>.jpg
 
@@ -26,13 +28,17 @@ MERGE={"Netherlands":"Caribbean Netherlands","US Naval Base Guantanamo Bay":"Cub
 NAMES={"The Bahamas":"Bahamas","East Timor":"Timor-Leste","Ivory Coast":"Côte d'Ivoire","Cape Verde":"Cabo Verde","United Republic of Tanzania":"Tanzania","Federated States of Micronesia":"Micronesia",
 	"Spain":"Spain (Canary Islands)","Spratly Is.":"Spratly Islands (disputed)","La Réunion":"Réunion (France)","Mayotte":"Mayotte (France)","Martinique":"Martinique (France)",
 	"Guadeloupe":"Guadeloupe (France)","French Southern and Antarctic Lands":"French Southern Territories","British Indian Ocean Territory":"British Indian Ocean Territory (Chagos)",
-	"Saint Barthelemy":"Saint Barthélemy","Florida":"United States (Florida)","Hawaii":"United States (Hawaii)"}
+	"Saint Barthelemy":"Saint Barthélemy","Sao Tome and Principe":"São Tomé and Príncipe","São Tomé and Principe":"São Tomé and Príncipe",
+	"Republic of Serbia":"Serbia","eSwatini":"Eswatini","Vatican":"Vatican City","Turkey":"Türkiye","France":"France (mainland)","Netherlands":"Netherlands (mainland)",
+	"United Kingdom":"United Kingdom (mainland)","Florida":"United States (Florida)","Hawaii":"United States (Hawaii)"}
 
 L=pd.read_csv("data/location_regions.csv")[["coord_id","region"]].merge(pd.read_csv("data/location_countries.csv"),on="coord_id",validate="1:1").set_index("coord_id")
 assert L.admin.notna().all()
 L["w"]=reef_weights(L.index.values)
-L=L[L.w>0]
 L["country"]=L.admin.where(~L.admin.isin(["France","United States of America"]),L.admin1).replace(MERGE).replace(NAMES)
+ADMIN=set(L.admin)
+unmapped=sorted(set(L.country[L.w==0])-set(L.country[L.w>0]))          #reef locations, but no mapped Coral/Algae area
+L=L[L.w>0]
 M=load_forecast_metrics(INIT).set_index("coord_id")
 O=pd.read_csv("data/obs_likelihood_2026_Caribbean.csv").set_index("coord_id")
 at=(L.region=="Caribbean").values
@@ -63,7 +69,7 @@ w0=pd.Period(INIT,"M")
 SUM="May–October 2026"
 NEXT=(w0+1).strftime("%B %Y") + "–" + (w0+6).strftime("%B %Y")
 S={"next":"Risk of severe bleaching in " + NEXT,"summer":"Risk of severe bleaching in " + SUM,"out":"Not included in the forecast due to data availability",
-	"none":"No reefs at risk in " + SUM + " or " + NEXT}
+	"noreef":"Not included due to no mapped warm-water coral reefs","none":"No reefs at risk in " + SUM + " or " + NEXT}
 NOTE_COV=90          #countries with less than this % of their reef area included get the note; < 1% = not included
 rows=[]
 for c,d in L.groupby("country"):
@@ -80,7 +86,15 @@ for c,d in L.groupby("country"):
 		r.update(at_risk_pct=share(per + "_fact"),at_risk_without_warming_pct=share(per + "_cf"),status=S[per] if max(a,b)>0 else S["none"],
 			summer2026_pct=a,next6months_pct=b)
 	rows.append(r)
+#Countries without reefs: sovereign countries without any reef location; the European parts of France, the Netherlands and the United Kingdom, whose overseas territories have their own rows
+NE=[x.attributes for x in shapereader.Reader(shapereader.natural_earth("50m","cultural","admin_0_countries")).records()]
+sov=[x["ADMIN"] for x in NE if x["TYPE"] in ["Sovereign country","Sovereignty"] or x["ADMIN"] in ["Denmark","Finland","France","Netherlands","United Kingdom","Kosovo","Palestine"]]
+have=set(r["country"] for r in rows)|set(unmapped)
+noreef=sorted(NAMES.get(a,a) for a in sov if a!="Northern Cyprus" and (a not in ADMIN or a in ["France","Netherlands"]) and NAMES.get(a,a) not in have)
+for cs,st in [(unmapped,"out"),(noreef,"noreef")]:
+	rows+=[dict(country=c,at_risk_pct=np.nan,at_risk_without_warming_pct=np.nan,status=S[st],reef_area_km2=0.0,reef_area_covered_pct=np.nan) for c in cs]
 T=pd.DataFrame(rows)
+assert T.country.is_unique
 assert T.country.isin(SUMMER).sum()==len(SUMMER)
 T["partly_included"]=T.at_risk_pct.notna()&(T.reef_area_covered_pct<NOTE_COV)
 T=T.iloc[T.country.str.normalize("NFD").str.encode("ascii","ignore").str.decode("ascii").argsort()].reset_index(drop=True)
