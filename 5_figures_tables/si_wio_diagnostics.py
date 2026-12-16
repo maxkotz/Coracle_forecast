@@ -9,12 +9,11 @@ from skillplots import leads,rlab as lab,rcol as col
 apply_figstyle()
 
 #SI: why much of the Western Indian Ocean is at risk even without current warming (4_forecast/08): counterfactual hotspot = climatological hotspot + forecast anomaly - attribution shift
+# rows: attribution shift, forecast anomaly, forecast variability
 # a  attribution shift (slope x current warming) by forecast month; b its distribution over locations (November-April mean)
-# c  climatological hotspot (CoralTemp 1985-2024); dotted: Western Indian Ocean minus the shift
-# d  forecast SST anomaly, ensemble median (Western Indian Ocean: 5-95% of members)
-# e  November-April forecast anomaly (median, 5-95%) and observed anomalies in past El Ninos
-# f  each province's three climatologically warmest forecast months: climatology (bar), + forecast anomaly (filled), - shift (open); heat stress accumulates above 1 degC
-# g  year-to-year SD of monthly SST, hindcast member / CoralTemp, October starts; i all start months; h Western Indian Ocean by target month
+# c  forecast SST anomaly, ensemble median (Western Indian Ocean: 5-95% of members)
+# d  November-April forecast anomaly (median, 5-95%) and observed anomalies in past El Ninos
+# e  year-to-year SD of monthly SST, hindcast member / CoralTemp, October starts; f all start months
 #Usage: python 5_figures_tables/si_wio_diagnostics.py -> figs/Nino_forecast/wio_diagnostics.png
 
 D="data/wio_diagnostics/"
@@ -39,7 +38,7 @@ def month_axis(ax):
 	ax.set_xticklabels(mlab)
 	ax.set_xlabel("Forecast month (2026/27)")
 
-fig,axs=plt.subplots(3,3,figsize=(WIDTH,6.9))
+fig,axs=plt.subplots(3,2,figsize=(WIDTH,5.6))
 #a
 ax=axs[0,0]
 for r in regions:
@@ -55,17 +54,9 @@ for p,r in zip(bp["boxes"],regions):
 	p.set_facecolor(col[r])
 	p.set_alpha(0.9 if r==WIO else 0.45)
 ax.set_xticks(range(1,len(regions)+1))
-ax.set_xticklabels([lab[r] for r in regions],rotation=55,ha="right",fontsize=5.5)
+ax.set_xticklabels([lab[r].replace(" ","\n",1) for r in regions],fontsize=6)
 ax.set_ylabel("Attribution shift, Nov-Apr (°C)")
 #c
-ax=axs[0,2]
-for r in regions:
-	line(ax,q(r,"clim"),r)
-ax.plot(leads,q(WIO,"clim")-q(WIO,"shift"),color=col[WIO],lw=1.2,ls=":",label="W. Indian Ocean − shift")
-ax.axhline(1,color="k",lw=0.7,ls="--")
-month_axis(ax)
-ax.set_ylabel("Climatological hotspot (°C)")
-#d
 ax=axs[1,0]
 for r in regions:
 	d=M[(M.region==r)&(M.quantity=="fc_anom")].groupby("lead_month").value
@@ -75,7 +66,7 @@ for r in regions:
 ax.axhline(0,color="0.6",lw=0.6)
 month_axis(ax)
 ax.set_ylabel("Forecast SST anomaly (°C)")
-#e
+#d
 ax=axs[1,1]
 evs=sorted(M.event.dropna().unique())
 emark=dict(zip(evs,["o","s","^","D"]))
@@ -88,35 +79,13 @@ for i,r in enumerate(regions):
 		ax.plot(i+0.25,v,emark[e],color="k",ms=2.5,mfc="white",mew=0.6,label=e if i==0 else None)
 ax.axhline(0,color="0.6",lw=0.6)
 ax.set_xticks(range(len(regions)))
-ax.set_xticklabels([lab[r] for r in regions],rotation=55,ha="right",fontsize=5.5)
+ax.set_xticklabels([lab[r].replace(" ","\n",1) for r in regions],fontsize=6)
 ax.set_ylabel("SST anomaly, Nov-Apr (°C)")
 ax.set_ylim(top=ax.get_ylim()[1]+0.45)
 ax.set_ylim(None,ax.get_ylim()[1]+0.5)          #room for the legend
 ax.legend(frameon=False,fontsize=5,loc="upper right",ncol=2,title="Observed El Niño",title_fontsize=5,handletextpad=0.2,columnspacing=0.8)
-#f
-ax=axs[1,2]
-for i,r in enumerate(regions):
-	c=q(r,"clim")
-	pk=np.argsort(c[1:])[-3:]+1
-	cl=c[pk].mean()
-	an=np.median(M[(M.region==r)&(M.quantity=="fc_anom")].pivot_table(index="member",columns="lead_month",values="value").values[:,pk].mean(1))
-	sh=q(r,"shift")[pk].mean()
-	ax.bar(i,cl,color=col[r],alpha=0.9 if r==WIO else 0.5,width=0.7)
-	ax.annotate("",xy=(i,cl+an),xytext=(i,cl),arrowprops=dict(arrowstyle="-",color="k",lw=0.7))
-	ax.plot(i,cl+an,"o",color="k",ms=3)
-	ax.annotate("",xy=(i+0.2,cl+an-sh),xytext=(i+0.2,cl+an),arrowprops=dict(arrowstyle="-",color="k",lw=0.7,ls=":"))
-	ax.plot(i+0.2,cl+an-sh,"o",color="k",ms=3,mfc="white",mew=0.7)
-ax.axhline(1,color="k",lw=0.7,ls="--")
-ax.axhline(0,color="0.6",lw=0.6)
-ax.set_xticks(range(len(regions)))
-ax.set_xticklabels([lab[r] for r in regions],rotation=55,ha="right",fontsize=5.5)
-ax.set_ylabel("Hotspot, 3 warmest months (°C)")
-ax.plot([],[],"o",color="k",ms=3,label="Forecast")
-ax.plot([],[],"o",color="k",ms=3,mfc="white",label="Counterfactual")
-
-ax.legend(frameon=False,fontsize=5.5,loc="lower right",bbox_to_anchor=(1.0,0.02))
-#g, i
-for ax,sel,title in [(axs[2,0],V.init_month==10,"October starts"),(axs[2,2],np.ones(len(V),bool),"All start months")]:
+#e, f
+for ax,sel,title in [(axs[2,0],V.init_month==10,"October starts"),(axs[2,1],np.ones(len(V),bool),"All start months")]:
 	for r in regions:
 		d=V[sel&(V.region==r)].groupby("lead_month").ratio.median().reindex(leads)
 		line(ax,d.values,r)
@@ -125,26 +94,14 @@ for ax,sel,title in [(axs[2,0],V.init_month==10,"October starts"),(axs[2,2],np.o
 	ax.set_xlabel("Lead month")
 	ax.set_ylabel("SD hindcast / SD CoralTemp")
 	ax.set_title(title,fontsize=6.5)
-#h
-ax=axs[2,1]
-e=V[V.region==WIO]
-o=e.groupby("target_month").sd_obs.median()
-ax.plot(o.index,o.values,color="k",lw=1.8,label="CoralTemp")
-for l,c in [(1,"#7fd4b8"),(4,"#2fa883"),(7,"#0b5e45")]:
-	m=e[e.lead_month==l].groupby("target_month").sd_model.median()
-	ax.plot(m.index,m.values,color=c,lw=1,label="Lead " + str(l))
-ax.set_xticks(range(1,13))
-ax.set_xticklabels(list("JFMAMJJASOND"))
-ax.set_xlabel("Target month")
-ax.set_ylabel("Interannual SD,\nW. Indian Ocean (°C)")
-ax.legend(frameon=False,fontsize=5.5)
+axs[2,1].sharey(axs[2,0])          #same scale for both start-month sets
 for i,ax in enumerate(axs.ravel()):
 	ax.spines[["top","right"]].set_visible(False)
 	ax.grid(axis="y",color="0.92",lw=0.5)
 	ax.tick_params(labelsize=6)
 	ax.xaxis.label.set_size(6.5)
 	ax.yaxis.label.set_size(6.5)
-	ax.text(-0.02,1.04,"abcdefghi"[i],transform=ax.transAxes,fontweight="bold",fontsize=LETTER,ha="right")
+	ax.text(-0.02,1.04,"abcdef"[i],transform=ax.transAxes,fontweight="bold",fontsize=LETTER,ha="right")
 h,l=axs[0,0].get_legend_handles_labels()
 fig.legend(h,l,loc="upper center",ncol=5,frameon=False,fontsize=6,columnspacing=0.9,handlelength=1.4)
 fig.tight_layout(rect=(0,0,1,0.95),h_pad=0.6,w_pad=0.8)
